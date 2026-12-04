@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masruuf</title>
+<meta name="theme-color" content="#07090a">
+<meta name="description" content="Masruuf suit les messages de vos banques et wallets à Djibouti et range automatiquement vos dépenses. Vos données restent sur votre téléphone.">
+<meta property="og:title" content="Masruuf : sachez enfin où part votre argent">
+<meta property="og:description" content="Vos dépenses suivies automatiquement à partir des messages de vos banques et wallets. Vos données restent sur votre téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday money tool, premium and calm, like a private bank at night
+   IDEA   a raw bank SMS turning into one clean, verified ledger line
+   PICTURE three real app screens fanned on a dark stage, SMS bubbles flowing into categorised lines
+   COLOUR night #07090a ground, white ink, teal #19b3a2 (the logo dot) with a deep sea glow, sand #e9dfcf warmth
+   TYPE   Geist 300 to 700, tabular figures for money
+   LAYOUT title across the top, stage full width beneath; phone: title, stage, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07090a);--ink:light-dark(#0c0e0f,#f1f3f2);--mute:light-dark(#5a6266,#98a0a3);--line:light-dark(#e5e8e8,#1d2224);--soft:light-dark(#f3f5f4,#0e1213);--night:#07090a;--teal:#19b3a2;--deep:#0b3b38;--sand:#e9dfcf}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth;overflow-x:clip}
+section{overflow-x:clip}
+body{margin:0;background:var(--pbg,var(--bg));color:var(--pfg,var(--ink));transition:color .45s;font:17px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;display:block}
+.band{padding-block:clamp(48px,6.5vw,100px);padding-inline:max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(34px,4.4vw,56px)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--pmu,var(--mute));transition:color .5s;max-width:36em;margin:18px 0 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:500;font-size:16px;text-decoration:none;border:1px solid currentColor;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--teal),#8fe6db,var(--sand))}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn:hover::after{transform:translateX(120%)}
+.mq{overflow:hidden;width:100%;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq>div{display:flex;gap:56px;width:max-content;animation:mq 28s linear infinite}
+.mq:hover>div{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+html.js .fx{opacity:0;transform:translateY(42px) scale(.98);transition:opacity 1.6s cubic-bezier(.19,1,.22,1),transform 1.6s cubic-bezier(.19,1,.22,1);transition-delay:var(--d,0s)}
+html.js h2.fx{opacity:1;transform:none}
+h2 .w{display:inline-block;white-space:pre}
+html.js h2.fx .w{opacity:0;transform:translateY(.55em) rotate(3deg);transform-origin:0 100%;filter:blur(4px);transition:opacity 1.1s cubic-bezier(.19,1,.22,1),transform 1.1s cubic-bezier(.19,1,.22,1),filter 1.1s cubic-bezier(.19,1,.22,1);transition-delay:calc(var(--i)*70ms)}
+html.js h2.fx.in .w{opacity:1;transform:none;filter:none}
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+html.js .fx.in{opacity:1;transform:none}
+.stage{perspective:1400px}
+.stage .ph,.bub,.res,.feed{will-change:transform}
+html.tone .banks,html.tone .pin,html.tone .feat,html.tone .trust,html.tone .faq,html.tone .end,html.tone footer{background:transparent;color:inherit}
+html.tone .pin,html.tone .trust,html.tone .end{color:var(--pfg)}
+html.tone .tile,html.tone .lg,html.tone .acc{color:var(--ink)}
+.tile{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));border-color:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.viz{background:rgba(255,255,255,.035)}
+.acc{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.07)}
+.lg{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08)}
+.machine{border:1px solid rgba(255,255,255,.08);background:#0a0f10}
+.meter{background:rgba(255,255,255,.08)}
+.proof{background:linear-gradient(160deg,rgba(255,255,255,.04),transparent)}
+html.tone .tabs button{color:inherit;border-color:color-mix(in srgb,currentColor 28%,transparent)}
+html.tone .tabs button[aria-selected=true]{background:var(--pfg);color:var(--pbg);border-color:var(--pfg)}
+html.tone .dnote,html.tone .proof small,html.tone .how p,html.tone details p{color:var(--pmu)}
+html.tone .proof,html.tone .proof div,html.tone details{border-color:color-mix(in srgb,currentColor 14%,transparent)}
+html.tone .proof b{background:linear-gradient(160deg,var(--pfg) 30%,var(--teal));-webkit-background-clip:text;background-clip:text}
+html.tone .how div{border-top-color:currentColor}
+@media (prefers-reduced-motion:reduce){html.js .fx{opacity:1;transform:none;transition:none}.bar{display:none}.mq>div{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar" aria-hidden="true"></div>
+
+<style>
+.hero{position:relative;background:var(--night);color:#f1f3f2;overflow:hidden;isolation:isolate}
+#silk{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:0;transition:opacity 1.2s}
+#silk.on{opacity:1}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(60% 50% at 70% 35%,rgba(25,179,162,.32),transparent 70%),radial-gradient(40% 40% at 15% 10%,rgba(233,223,207,.10),transparent 70%);z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(#000 0%,transparent 75%);z-index:-1}
+.navbar{position:sticky;top:0;z-index:50;background:rgba(7,9,10,.9);backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid rgba(255,255,255,.06);color:#f1f3f2}
+.nav{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding:14px max(5vw,16px);max-width:1200px;margin:0 auto}
+.logo{font-weight:700;font-size:24px;text-decoration:none;letter-spacing:-.03em}
+.logo i{color:var(--teal);font-style:normal}
+.nav nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin-left:auto;font-size:15px}
+.nav nav a{text-decoration:none;color:#aeb5b8}
+.nav nav a:hover{color:#fff}
+@media(max-width:700px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+.nav .btn{min-height:40px;padding:0 18px;font-size:14px;border-color:#3a4144}
+.htext{text-align:center;padding:clamp(20px,4vw,52px) max(5vw,16px) 0;max-width:980px;margin:0 auto}
+.pill{display:inline-flex;backdrop-filter:blur(8px);align-items:center;gap:10px;border:1px solid #2a3134;border-radius:999px;padding:6px 14px 6px 8px;font-size:14px;color:#c9cfd1;background:rgba(255,255,255,.03)}
+.pill b{background:var(--teal);color:#04100f;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}
+.htext h1{font-size:clamp(42px,6.6vw,84px);font-weight:600;margin-top:22px;letter-spacing:-.04em}
+.htext h1 span{background:linear-gradient(100deg,#f1f3f2 20%,#8fe6db 55%,var(--sand) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.htext p{font-size:clamp(18px,1.8vw,21px);color:#b9c0c2;max-width:34em;margin:22px auto 0}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
+.cta .main{background:#f1f3f2;color:#07090a;border-color:#f1f3f2}
+.cta .ghost{color:#f1f3f2;border-color:#3a4144}
+.htext p.meta{font-size:14px;color:#8a9295;margin-top:16px}
+</style>
+<div class="navbar"><div class="nav">
+    <a class="logo" href="#">masruuf<i>.</i></a>
+    <nav aria-label="Menu">
+      <a href="#demo">Démonstration</a>
+      <a href="#ecrans">L'app</a>
+      <a href="#fonctions">Fonctions</a>
+      <a href="#confiance">Vos données</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=dj.masruuf" style="color:#f1f3f2">Télécharger</a>
+  </div></div>
+<header class="hero"><canvas id="silk" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+
+  <div class="htext">
+    <span class="pill"><b>Masruuf</b>Fait à Djibouti, pour Djibouti</span>
+    <h1>Sachez enfin <span>où part votre argent</span></h1>
+    <p>Masruuf suit les messages de votre banque et de votre wallet, range chaque dépense à votre place et vérifie chaque montant. Vos données ne quittent jamais votre téléphone.</p>
+    <div class="cta">
+      <a class="btn main" href="https://play.google.com/store/apps/details?id=dj.masruuf"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="margin-right:10px"><path fill="currentColor" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11 8.5 2.6-2.6-11-6.3 8.4 8.9Zm3.9-1.8 2.9 1.7c.8.5.8 1.6 0 2.1l-2.9 1.7-2.8-2.8 2.8-2.7Zm-1.3 6.7-2.6-2.6-8.4 8.9 11-6.3Z"/></svg>Disponible sur Google Play</a>
+      <a class="btn ghost" href="#demo">Voir comment ça marche</a>
+    </div>
+    <p class="meta">Android · Gratuit · Vos données restent sur votre téléphone</p>
+  </div>
+
+<style>
+.stage{position:relative;height:clamp(500px,56vw,680px);max-width:1200px;margin:clamp(24px,3.5vw,44px) auto 0;padding:0 16px}
+.ph{position:absolute;bottom:-60px;width:clamp(210px,24vw,290px);border-radius:42px;padding:9px;background:linear-gradient(160deg,#2a3033,#121618);box-shadow:0 0 0 1px #343b3e inset,0 50px 90px -30px rgba(0,0,0,.9),0 0 80px -30px rgba(25,179,162,.5)}
+.ph img{border-radius:34px;aspect-ratio:1/2;object-fit:cover;object-position:top}
+.ph::after{content:"";position:absolute;inset:0;border-radius:42px;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 28%);pointer-events:none}
+.ph.c{left:50%;transform:translateX(-50%);z-index:3;width:clamp(240px,27vw,320px);bottom:-30px}
+.ph.l{left:50%;transform:translateX(-118%) rotate(-8deg);z-index:2;opacity:.9}
+.ph.r{left:50%;transform:translateX(18%) rotate(8deg);z-index:2;opacity:.9}
+.bub{position:absolute;z-index:5;width:clamp(220px,22vw,270px);background:#f4f1ea;color:#121414;border-radius:20px 20px 20px 6px;padding:12px 15px;font-size:13.5px;line-height:1.42;box-shadow:0 24px 50px -16px rgba(0,0,0,.75);animation:float 7s ease-in-out infinite}
+.bub small{display:flex;justify-content:space-between;font-size:12px;color:#6a7174;margin-bottom:5px;font-weight:500}
+.bub.a{left:max(2%,8px);top:8%}
+.bub.b{right:max(2%,8px);top:30%;animation-delay:-3s;border-radius:20px 20px 6px 20px}
+.res{position:absolute;z-index:6;display:flex;align-items:center;gap:12px;background:rgba(9,40,37,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(25,179,162,.45);color:#effaf8;border-radius:16px;padding:10px 16px 10px 10px;font-size:14px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);animation:float 7s ease-in-out infinite}
+.res i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--teal);color:#04100f;font-style:normal;font-weight:700;font-size:15px}
+.res span{display:block;font-size:12px;color:#9fd9d1}
+.res.a{left:max(6%,8px);top:34%;animation-delay:-1.5s}
+.res.b{right:max(6%,8px);top:56%;animation-delay:-4.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.feed{position:absolute;right:max(2%,8px);top:16%;z-index:6;width:clamp(240px,23vw,290px);background:rgba(10,14,15,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.85)}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#98a0a3;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.fh b{font-size:20px;color:#f1f3f2;font-weight:600;letter-spacing:-.02em}
+.feed ul{list-style:none;margin:0;padding:0}
+.feed li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;animation:inrow .6s ease-out both}
+.feed li:last-child{border-bottom:0}
+.feed li i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;color:#04100f;flex:none}
+.feed li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dfe4e5}
+.feed li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed li b.in{color:#5fe0cf}
+@keyframes inrow{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.bub,.res{transition:opacity .45s,transform .45s}
+.swap{opacity:0;transform:translateY(8px)}
+.snote{text-align:center;font-size:12px;color:#6f777a;margin:0;padding:14px 16px 18px;background:var(--night);position:relative;z-index:8}
+@media(max-width:760px){.ph.l,.ph.r{display:none}.bub.a{top:2%}.res.a{top:auto;bottom:34%}.feed{display:none}.stage{height:600px}}
+</style>
+  <div class="stage" aria-label="Aperçu de l'application Masruuf">
+    <div class="ph l"><img src="ecran-tx.jpg" alt="Écran Opérations de Masruuf"></div>
+    <div class="ph r"><img src="ecran-rep.jpg" alt="Écran Analyse de Masruuf"></div>
+    <div class="ph c"><img src="ecran-accueil.jpg" alt="Écran d'accueil de Masruuf avec le solde total et le disponible à dépenser"></div>
+    <div class="bub a" id="lb"><small><span id="lbs">CACIntBank</span><span id="lbt">09:41</span></small><span id="lbx">Your account was debited 3,900 DJF at SUPERMARCHE AL NOOR. Available balance: 58,100 DJF</span></div>
+    <div class="res a" id="lr"><i id="lri">C</i><div><span id="lrc" style="display:inline;font-size:14px;color:#effaf8">Courses</span> · <b class="num" id="lra">−3 900 FDJ</b><span id="lrs">Vérifié par le solde</span></div></div>
+    <div class="feed" aria-live="off">
+      <div class="fh"><span>Dépensé ce mois</span><b class="num" id="ft">64 000 FDJ</b></div>
+      <ul id="fl"></ul>
+    </div>
+  </div>
+  <p class="snote">Écrans et messages avec des données d'exemple.</p>
+</header>
+
+<style>
+.banks{background:var(--night);color:#c9cfd1}
+.banks .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 26px;padding:30px max(5vw,16px)}
+.banks h2{font-size:14px;font-weight:500;color:var(--pmu,#7c8487);letter-spacing:0;width:100%;text-align:center}
+.banks span{font-size:clamp(17px,1.8vw,22px);font-weight:600;letter-spacing:-.01em;color:var(--pfg,#dfe4e5);white-space:nowrap}
+.banks span.o{color:var(--pmu,#7c8487);font-weight:400}
+</style>
+<section class="banks" data-tone="night">
+  <div class="wrap">
+    <h2 class="fx">Comprend les messages de</h2>
+    <div class="mq"><div><span>CAC Bank</span><span>CAC Islamic</span><span>D-Money</span><span>Waafi</span><span>Salaam Bank</span><span>Evatis</span><span class="o">et d'autres</span><span aria-hidden="true">CAC Bank</span><span aria-hidden="true">CAC Islamic</span><span aria-hidden="true">D-Money</span><span aria-hidden="true">Waafi</span><span aria-hidden="true">Salaam Bank</span><span aria-hidden="true">Evatis</span><span class="o" aria-hidden="true">et d'autres</span></div></div>
+  </div>
+</section>
+
+<style>
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.proof div{padding:clamp(22px,3vw,36px);border-right:1px solid var(--line)}
+.proof div:last-child{border-right:0}
+.proof b{display:block;font-size:clamp(44px,5.4vw,72px);font-weight:600;letter-spacing:-.05em;line-height:1;background:linear-gradient(160deg,var(--ink) 30%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.proof span{display:block;margin-top:12px;font-weight:600}
+.proof small{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+.dj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(56px,7vw,96px)}
+.langs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lg{border:1px solid var(--line);border-radius:20px;padding:18px;background:var(--soft)}
+.lg small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.lg p{margin:0;font-size:15px;line-height:1.45}
+.lg p[dir=rtl]{font-size:17px}
+.lg .bt{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;background:rgba(45,212,191,.14);color:#5eead4;font-size:11px}
+.lg.soon{grid-column:1/-1;border-style:dashed;border-color:rgba(45,212,191,.28);background:linear-gradient(135deg,rgba(45,212,191,.06),rgba(255,255,255,.015))}
+.lg.soon small .bt{color:#5eead4}
+.djl{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.djl li{display:flex;gap:12px;align-items:flex-start}
+.djl i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal);color:#04100f;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:14px;margin-top:2px}
+@media(max-width:860px){.proof{grid-template-columns:repeat(2,minmax(0,1fr))}.proof div:nth-child(2){border-right:0}.proof div:nth-child(-n+2){border-bottom:1px solid var(--line)}.dj{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.langs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" data-tone="ink" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="proof" data-st>
+      <div><b>0</b><span>serveur</span><small>Tout est calculé sur votre téléphone.</small></div>
+      <div><b>0</b><span>donnée vendue</span><small>Ni banque, ni opérateur, ni annonceur.</small></div>
+      <div><b>4</b><span>langues comprises</span><small>Français, anglais, somali, arabe.</small></div>
+      <div><b>2</b><span>autorisations</span><small>Lire et recevoir les messages. Rien d'autre.</small></div>
+    </div>
+    <div class="fx dj">
+      <div>
+        <h2 class="fx">Pensé pour la vie à Djibouti</h2>
+        <p class="lead fx">Les applis étrangères ne comprennent ni D-Money, ni le hagbad, ni un message en somali. Masruuf, si.</p>
+        <ul class="djl" data-st>
+          <li><i>✓</i><span><b>Francs et dollars.</b> Les comptes en USD sont convertis en FDJ pour un total juste.</span></li>
+          <li><i>✓</i><span><b>Le hagbad.</b> Suivez vos tontines : ce que vous versez, quand vient votre tour.</span></li>
+          <li><i>✓</i><span><b>Les espèces.</b> L'argent retiré au guichet reste dans votre suivi.</span></li>
+          <li><i>✓</i><span><b>Banques et wallets.</b> CAC, Salaam, D-Money, Waafi et les autres, au même endroit.</span></li>
+        </ul>
+      </div>
+      <div class="langs" data-st aria-label="Exemples de messages compris">
+        <div class="lg"><small>Français</small><p>Vous avez reçu 85 000 FDJ de SOCIETE ABC.</p></div>
+        <div class="lg"><small>English</small><p>Your account was debited 3,900 DJF.</p></div>
+        <div class="lg"><small>Soomaali</small><p>Waxaad u dirtay 2,500 FDJ TAXI HASSAN.</p></div>
+        <div class="lg"><small>العربية</small><p dir="rtl" lang="ar">تم استلام 10,000 فرنك في حسابك.</p></div>
+        <div class="lg soon"><small>Qafar af · afar <em class="bt">bientôt</em></small><p>Atu HASSAN-ik 7,500 FDJ geytee.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.machine{background:var(--night);color:#eef1f0;border-radius:28px;padding:clamp(20px,3vw,34px);box-shadow:0 40px 80px -40px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.machine::before{content:"";position:absolute;inset:auto -20% -60% 30%;height:100%;background:radial-gradient(closest-side,rgba(25,179,162,.28),transparent);pointer-events:none}
+.raw{background:#f4f1ea;color:#121414;border-radius:20px 20px 20px 6px;padding:16px 18px;font-size:15px;line-height:1.5;position:relative}
+.raw small{display:block;font-size:12px;color:#6a7174;margin-bottom:6px;font-weight:600}
+.raw mark{background:rgba(25,179,162,.22);color:inherit;border-radius:5px;padding:0 3px}
+.arrow{display:flex;align-items:center;gap:10px;color:#8fe6db;font-size:13px;margin:16px 4px;position:relative}
+.arrow::before{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#2f6f68)}
+.arrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#2f6f68,transparent)}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#1e2527;border-radius:18px;overflow:hidden;position:relative}
+.out div{background:#0d1112;padding:14px 16px}
+.out dt{font-size:12px;color:#7f888b}
+.out dd{margin:3px 0 0;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.out .ok dd{color:#5fe0cf}
+.dnote{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" data-tone="night" id="demo">
+  <div class="fx wrap demo">
+    <div>
+      <h2 class="fx">Un message arrive, une opération propre sort</h2>
+      <p class="lead fx">Masruuf repère le montant, le commerçant, le compte et le solde, puis vérifie que le calcul tombe juste. Les codes OTP et les messages personnels sont ignorés avant même d'être lus.</p>
+      <div class="tabs" role="tablist" aria-label="Exemples de messages">
+        <button role="tab" aria-selected="true" data-i="0">CAC Bank</button>
+        <button role="tab" aria-selected="false" data-i="1">D-Money</button>
+        <button role="tab" aria-selected="false" data-i="2">Waafi</button>
+        <button role="tab" aria-selected="false" data-i="3">Code OTP</button>
+      </div>
+    </div>
+    <div>
+      <div class="machine fx" aria-live="polite">
+        <div class="raw" id="raw"></div>
+        <div class="arrow" id="arw">Analysé sur votre téléphone</div>
+        <dl class="out" id="out"></dl>
+      </div>
+      <p class="dnote">Messages d'exemple. Le format exact varie selon votre banque.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.pin{background:#04211e;color:#eef1f0;position:relative}
+.ptrack{height:320vh;position:relative}
+.pstick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,80px);padding:72px max(5vw,16px) 24px;max-width:1200px;margin:0 auto;overflow:hidden}
+.pstick::before{content:"";position:absolute;right:-10%;top:10%;width:70%;height:80%;background:radial-gradient(closest-side,rgba(25,179,162,.35),transparent);pointer-events:none}
+.steps3{position:relative;min-height:300px}
+.st3{position:absolute;inset:0;opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.16,.84,.24,1),transform .8s cubic-bezier(.16,.84,.24,1);pointer-events:none}
+.st3.on{opacity:1;transform:none;pointer-events:auto}
+.st3.up{transform:translateY(-40px)}
+.st3 small{display:block;color:#5fe0cf;font-weight:600;font-size:15px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.st3 h3{font-size:clamp(32px,4.2vw,54px);font-weight:600;letter-spacing:-.035em;line-height:1.04}
+.st3 p{color:var(--pmu,#b9c4c3);font-size:clamp(17px,1.5vw,20px);margin:18px 0 0;max-width:30em}
+.dots{display:flex;gap:10px;margin-top:28px}
+.dots i{width:34px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.dots i b{position:absolute;inset:0;background:#5fe0cf;transform-origin:0 50%;transform:scaleX(0)}
+.pphone{position:relative;justify-self:center;transition:none!important;width:min(320px,70vw);border-radius:46px;padding:10px;background:linear-gradient(160deg,#2f383a,#111617);box-shadow:0 0 0 1px #3a4446 inset,0 60px 120px -40px rgba(0,0,0,.9),0 0 120px -30px rgba(25,179,162,.55);transform:perspective(1200px) rotateY(var(--ry,-10deg)) rotateX(var(--rx,4deg));transition:transform .2s linear}
+.pphone .scr{position:relative;border-radius:37px;overflow:hidden;aspect-ratio:1/2;background:#0a0c0d}
+.pphone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;will-change:opacity,transform}
+.pphone img.on{opacity:1}
+.pphone{will-change:transform}
+.pphone::after{content:"";position:absolute;inset:0;border-radius:46px;background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,0) 30%);pointer-events:none}
+@media(max-width:760px){.pstick{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:center;padding-top:76px;gap:18px}.pphone{width:min(210px,52vw);order:-1}.steps3{min-height:220px}.st3 h3{font-size:30px}.st3 p{font-size:16px;margin-top:10px}}
+</style>
+<section class="pin" data-tone="deep" id="ecrans">
+  <div class="ptrack">
+    <div class="pstick">
+      <div>
+        <div class="steps3">
+          <div class="st3 on"><small>01 · Accueil</small><h3>Tout votre argent d'un coup d'œil</h3><p>Le solde de tous vos comptes, vos revenus et dépenses du mois, et ce que vous pouvez encore dépenser chaque jour.</p></div>
+          <div class="st3"><small>02 · Opérations</small><h3>Chaque opération à sa place</h3><p>Rangées par jour et par catégorie, avec le compte utilisé. Une recherche, des filtres, et les opérations à vérifier mises de côté.</p></div>
+          <div class="st3"><small>03 · Analyse</small><h3>Votre mois expliqué</h3><p>Votre épargne nette, vos plus grosses dépenses et vos dépenses jour par jour, comparées au mois précédent.</p></div>
+        </div>
+        <div class="dots" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+      </div>
+      <div class="pphone"><div class="scr">
+        <img class="on" src="ecran-accueil.jpg" alt="Accueil de Masruuf">
+        <img src="ecran-tx.jpg" alt="Opérations dans Masruuf" loading="lazy">
+        <img src="ecran-rep.jpg" alt="Analyse du mois dans Masruuf" loading="lazy">
+      </div></div>
+    </div>
+  </div>
+</section>
+<style>
+.feat{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.tile.in{transition:opacity 1.2s cubic-bezier(.16,.84,.24,1),transform .35s,border-color .25s}
+.tile::after,.machine::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--x,50%) var(--y,-40%),rgba(25,179,162,.14),transparent 60%);opacity:0;transition:opacity .3s}
+.tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}
+.tile:hover::after,.machine:hover::after{opacity:1}
+.tile.big{grid-column:span 2}
+.tile h3{font-size:22px}
+.tile p{color:var(--mute);margin:6px 0 0;font-size:16px}
+.viz{border-radius:18px;background:var(--soft);padding:18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.acc{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
+.acc i{width:34px;height:34px;border-radius:10px;flex:none}
+.acc b{font-weight:600}.acc span{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc small{display:block;color:var(--mute);font-size:13px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.mrow{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.mrow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.big-n{font-size:clamp(40px,5vw,56px);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big-n small{font-size:18px;color:var(--mute);font-weight:400;margin-left:6px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px}
+.chk i{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#04100f;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;flex:none}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.big{grid-column:span 2}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.tile.big{grid-column:auto}}
+</style>
+<section class="band feat" data-tone="abyss" id="fonctions">
+  <div class="wrap">
+    <h2 class="fx">Tout votre argent, enfin lisible</h2>
+    <p class="lead fx">Ce que les meilleures applis du monde font, pensé pour les banques et les wallets de Djibouti.</p>
+    <div class="grid">
+      <div class="fx tile big">
+        <div class="viz">
+          <div class="acc"><i style="background:#0f6e64"></i><div><b>D-Money</b><small>Portefeuille mobile</small></div><span>41 000 FDJ</span></div>
+          <div class="acc"><i style="background:#1f3f6b"></i><div><b>CAC Bank ··4521</b><small>Compte courant</small></div><span>62 000 FDJ</span></div>
+          <div class="acc"><i style="background:#b88a3d"></i><div><b>Espèces retirées</b><small>Ce que vous avez sorti au guichet</small></div><span>12 000 FDJ</span></div>
+        </div>
+        <div><h3>Tous vos comptes au même endroit</h3><p>Banques, wallets et espèces, plusieurs comptes dans la même banque, comptes en dollars convertis en francs. Masruuf distingue chacun.</p></div>
+      </div>
+      <div class="fx tile">
+        <div class="viz"><div class="big-n">17 100<small>FDJ</small></div><div class="mrow"><span>Disponible à dépenser</span><b>8 550 / jour</b></div></div>
+        <div><h3>Ce qu'il vous reste vraiment</h3><p>Jusqu'à la fin du mois, calculé sur vos vrais revenus et vos factures.</p></div>
+      </div>
+      <div class="fx tile">
+        <div class="viz">
+          <div class="chk"><i>✓</i>Montant lu dans le message</div>
+          <div class="chk"><i>✓</i>Solde après opération</div>
+          <div class="chk"><i>✓</i>Calcul cohérent</div>
+        </div>
+        <div><h3>Des chiffres vérifiés</h3><p>Chaque opération est contrôlée par le solde. Touchez un montant pour voir le message d'origine.</p></div>
+      </div>
+      <div class="fx tile">
+        <div class="viz">
+          <div class="mrow"><span>Courses</span><b>15 000 / 20 000</b></div><div class="meter"><i style="width:75%"></i></div>
+          <div class="mrow"><span>Transport</span><b>6 200 / 8 000</b></div><div class="meter"><i style="width:78%;background:#b88a3d"></i></div>
+        </div>
+        <div><h3>Budgets qui tiennent</h3><p>Une limite par catégorie, et une alerte avant de la dépasser.</p></div>
+      </div>
+      <div class="fx tile">
+        <div class="viz">
+          <div class="acc"><i style="background:#c0533e"></i><div><b>Électricité EDD</b><small>Chaque mois, vers le 5</small></div><span>9 400 FDJ</span></div>
+          <div class="acc"><i style="background:#5a4bb0"></i><div><b>Internet</b><small>Chaque mois, vers le 12</small></div><span>7 000 FDJ</span></div>
+        </div>
+        <div><h3>Factures repérées</h3><p>Les paiements qui reviennent sont détectés et annoncés à l'avance.</p></div>
+      </div>
+    </div>
+    <p class="dnote">Montants d'exemple.</p>
+  </div>
+</section>
+
+<style>
+.trust{background:var(--night);color:#eef1f0;position:relative;overflow:hidden}
+.trust::before{content:"";position:absolute;right:-10%;top:-30%;width:60%;height:140%;background:radial-gradient(closest-side,rgba(25,179,162,.22),transparent);pointer-events:none}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,90px);align-items:center;position:relative}
+.trust .lead{color:var(--pmu,#b4bbbd)}
+.vault{position:relative;aspect-ratio:1/1;max-width:440px;margin:0 auto;width:100%}
+.vault svg{width:100%;height:100%;overflow:visible}
+.tl{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:15px 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.tl b{color:#5fe0cf;font-weight:600}
+.tl span{color:var(--pfg,#d3d8d9)}
+@media(max-width:860px){.tg{grid-template-columns:minmax(0,1fr)}.vault{max-width:320px;order:-1}}
+@media(max-width:480px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="band trust" data-tone="night" id="confiance">
+  <div class="fx wrap tg">
+    <div>
+      <h2 class="fx">Vos données ne sortent jamais de votre poche</h2>
+      <p class="lead fx">Masruuf n'a ni serveur ni accès à Internet. Tout est analysé sur votre téléphone : MetaSys ne voit jamais vos montants, et personne ne peut les vendre.</p>
+      <ul class="tl" data-st>
+        <li><b>Jamais lu</b><span>Codes OTP, PIN, mots de passe, messages personnels, WhatsApp, e-mails.</span></li>
+        <li><b>Jamais vendu</b><span>Rien n'est partagé avec une banque, un opérateur ou un annonceur.</span></li>
+        <li><b>Verrouillé</b><span>Code ou empreinte, reverrouillage après une minute, captures d'écran bloquées.</span></li>
+        <li><b>Sauvegardé</b><span>Une sauvegarde chiffrée par votre mot de passe, pour changer de téléphone.</span></li>
+        <li><b>Conforme</b><span>Au Code numérique de Djibouti de 2025. <a href="confidentialite.html" style="color:inherit">Politique de confidentialité</a></span></li>
+      </ul>
+    </div>
+    <div class="vault fx" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#19b3a2" stop-opacity=".45"/><stop offset="1" stop-color="#19b3a2" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3235"/><stop offset="1" stop-color="#111517"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="190" fill="url(#gl)"/>
+        <g fill="none" stroke="#19b3a2" stroke-opacity=".35" class="ring">
+          <circle cx="200" cy="200" r="150" stroke-dasharray="3 9"/>
+          <circle cx="200" cy="50" r="5" fill="#19b3a2" fill-opacity=".9" stroke="none"/>
+          <circle cx="200" cy="200" r="118"/>
+        </g>
+        <rect x="138" y="80" width="124" height="240" rx="26" fill="url(#bd)" stroke="#3a4245"/>
+        <rect x="148" y="94" width="104" height="212" rx="18" fill="#0a0e0f"/>
+        <rect x="160" y="118" width="80" height="10" rx="5" fill="#2a3134"/>
+        <rect x="160" y="140" width="56" height="22" rx="6" fill="#eef1f0"/>
+        <rect x="160" y="178" width="80" height="34" rx="9" fill="#0f6e64"/>
+        <rect x="160" y="222" width="80" height="12" rx="6" fill="#1e2527"/>
+        <rect x="160" y="242" width="64" height="12" rx="6" fill="#1e2527"/>
+        <path d="M186 268v-10a14 14 0 0 1 28 0v10" fill="none" stroke="#5fe0cf" stroke-width="5" stroke-linecap="round"/>
+        <rect x="178" y="266" width="44" height="32" rx="8" fill="#19b3a2"/>
+        <circle cx="200" cy="282" r="5" fill="#04100f"/>
+        <g fill="#e9dfcf" fill-opacity=".85" class="ring" style="animation-direction:reverse">
+          <rect x="40" y="70" width="60" height="22" rx="11"/><rect x="300" y="110" width="68" height="22" rx="11"/>
+          <rect x="30" y="290" width="70" height="22" rx="11"/><rect x="306" y="300" width="56" height="22" rx="11"/>
+        </g>
+        <g stroke="#c0533e" stroke-width="4" stroke-linecap="round" class="ring" style="animation-direction:reverse">
+          <path d="M106 92l18 18M124 92l-18 18"/><path d="M286 132l-14 12M272 132l14 12"/><path d="M106 300l18 -12M106 288l18 12"/><path d="M292 310l-14 2M285 304l0 14"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s}
+.how div{border-top:2px solid var(--ink);padding-top:22px}
+.how div::before{counter-increment:s;content:"0" counter(s);display:block;font-size:clamp(44px,5vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
+.how h3{font-size:21px;margin-top:16px}
+.how p{color:var(--mute);margin:6px 0 0}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" data-tone="ink" id="etapes">
+  <div class="wrap">
+    <h2 class="fx">Prêt en une minute</h2>
+    <div class="how" data-st>
+      <div><h3>Installez Masruuf</h3><p>Sur votre téléphone Android. Aucun compte à créer, aucun mot de passe bancaire demandé.</p></div>
+      <div><h3>Donnez votre accord</h3><p>Masruuf demande l'accès aux messages de vos banques et wallets, rien d'autre. Tout reste sur votre téléphone.</p></div>
+      <div><h3>Voyez vos derniers mois</h3><p>Vos opérations apparaissent déjà classées, avec le solde de chaque compte.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq{background:var(--soft)}
+.fq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px;font-size:18px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;font-weight:300;color:var(--teal);flex:none;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);margin:0 0 18px;max-width:40em}
+@media(max-width:760px){.fq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band faq" data-tone="abyss" id="faq">
+  <div class="wrap fq">
+    <div><h2 class="fx">Questions fréquentes</h2><p class="lead fx">Une autre question ? Écrivez à contact@metasys-dj.com ou appelez le +253 77 72 99 52.</p></div>
+    <div>
+      <div data-st>
+      <details open><summary>Masruuf a-t-elle accès à mon compte bancaire ?</summary><p>Non. Masruuf ne se connecte ni à votre banque ni à votre wallet, et ne demande jamais vos identifiants. Elle utilise seulement les messages que votre banque vous envoie déjà.</p></details>
+      <details><summary>Est-ce que Masruuf peut déplacer de l'argent ?</summary><p>Jamais. Masruuf ne fait que lire et ranger vos opérations. Elle ne peut ni payer, ni transférer, ni retirer.</p></details>
+      <details><summary>Et si un message n'est pas compris ?</summary><p>Masruuf vous le signale. Vous pouvez nous l'envoyer en un geste : les montants et numéros sont masqués, vous voyez le texte avant l'envoi, et le format est ajouté à une prochaine mise à jour.</p></details>
+      <details><summary>Que se passe-t-il si je change de téléphone ?</summary><p>Faites une sauvegarde chiffrée par votre mot de passe dans Plus › Sécurité, puis restaurez-la sur le nouveau téléphone.</p></details>
+      <details><summary>Et l'iPhone ?</summary><p>Apple ne permet pas aux applications de lire les messages bancaires. Masruuf est donc pour l'instant réservée à Android.</p></details>
+      <details><summary>Que veut dire « Masruuf » ?</summary><p>En somali, le masruuf, c'est l'argent du quotidien, celui du foyer. C'est exactement ce que l'application vous aide à suivre.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{background:var(--night);color:#eef1f0;text-align:center;position:relative;overflow:hidden}
+.end::before{content:"";position:absolute;inset:auto 10% -70% 10%;height:120%;background:radial-gradient(closest-side,rgba(25,179,162,.35),transparent);pointer-events:none}
+.end h2{font-size:clamp(38px,5.6vw,72px);position:relative}
+.end p{color:var(--pmu,#b4bbbd);margin:18px auto 0;max-width:32em;position:relative}
+.end .cta{position:relative}
+footer{background:var(--night);color:var(--pmu,#8a9295);font-size:15px;padding:clamp(48px,6vw,80px) max(5vw,16px) 28px;border-top:1px solid rgba(255,255,255,.08);position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--teal),transparent)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.fbrand p{max-width:22em;margin:14px 0 22px;color:var(--pmu,#8a9295)}
+.fbtn{min-height:46px;padding:0 20px;color:#f1f3f2;border-color:rgba(255,255,255,.18);font-size:15px}
+footer h3{font-size:14px;font-weight:600;color:var(--pfg,#eef1f0);margin:6px 0 14px;letter-spacing:0}
+footer nav{display:flex;flex-direction:column;gap:10px}
+footer a{color:var(--pmu,#c9cfd1);text-decoration:none}
+footer a:hover{color:var(--pfg,#fff)}
+.fbrand .logo{color:var(--pfg,#eef1f0);font-size:28px}
+footer p{margin:0 0 8px}
+.fbottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:clamp(36px,5vw,64px);padding-top:22px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+@media(max-width:860px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fbrand{grid-column:1/-1}}
+@media(max-width:420px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band end" data-tone="night">
+  <div class="wrap rv">
+    <h2 class="fx">Votre argent, enfin sous contrôle</h2>
+    <p>Installez Masruuf, donnez votre accord, et voyez vos derniers mois rangés en une minute.</p>
+    <div class="cta">
+      <a class="btn main" href="https://play.google.com/store/apps/details?id=dj.masruuf"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="margin-right:10px"><path fill="currentColor" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11 8.5 2.6-2.6-11-6.3 8.4 8.9Zm3.9-1.8 2.9 1.7c.8.5.8 1.6 0 2.1l-2.9 1.7-2.8-2.8 2.8-2.7Zm-1.3 6.7-2.6-2.6-8.4 8.9 11-6.3Z"/></svg>Disponible sur Google Play</a>
+      <a class="btn ghost" href="#confiance">Comment vos données sont protégées</a>
+    </div>
+  </div>
+</section>
+<footer data-tone="night">
+  <div class="wrap fgrid">
+    <div class="fbrand">
+      <a class="logo" href="#">masruuf<i>.</i></a>
+      <p>Vos dépenses suivies automatiquement, vos données gardées sur votre téléphone.</p>
+      <a class="btn fbtn" href="https://play.google.com/store/apps/details?id=dj.masruuf"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="margin-right:10px"><path fill="currentColor" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm11 8.5 2.6-2.6-11-6.3 8.4 8.9Zm3.9-1.8 2.9 1.7c.8.5.8 1.6 0 2.1l-2.9 1.7-2.8-2.8 2.8-2.7Zm-1.3 6.7-2.6-2.6-8.4 8.9 11-6.3Z"/></svg>Google Play</a>
+    </div>
+    <nav aria-label="Produit"><h3>Produit</h3><a href="#demo">Démonstration</a><a href="#ecrans">L'app</a><a href="#fonctions">Fonctions</a><a href="#faq">Questions</a></nav>
+    <nav aria-label="Confiance"><h3>Confiance</h3><a href="#confiance">Vos données</a><a href="confidentialite.html">Politique de confidentialité</a><a href="confidentialite.html#vos-droits">Vos droits</a></nav>
+    <div><h3>Contact</h3><p>contact@metasys-dj.com</p><p>+253 77 72 99 52</p><p>Balbala PK 12, Secteur 2<br>Djibouti</p></div>
+  </div>
+  <div class="wrap fbottom">
+    <span>© 2026 METASYS SASU · RCS 23031/B/SASU</span>
+    <span>Fait à Djibouti</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script>
+{
+const ex=[
+ {s:"CACIntBank",t:"Your account ··4521 was debited <mark>3,900 DJF</mark> at <mark>SUPERMARCHE AL NOOR</mark> on 24/11. Available balance: <mark>58,100 DJF</mark>",
+  o:[["Opération","Dépense"],["Montant","−3 900 FDJ"],["Commerçant","Supermarché Al Noor"],["Catégorie","Courses"],["Compte","CAC Bank ··4521"],["Contrôle","58 100 FDJ, vérifié",1]]},
+ {s:"D-MONEY",t:"Vous avez reçu <mark>85 000 FDJ</mark> de <mark>SOCIETE ABC</mark>. Nouveau solde : <mark>96 200 FDJ</mark>",
+  o:[["Opération","Revenu"],["Montant","+85 000 FDJ"],["De","Société ABC"],["Catégorie","Salaire"],["Compte","D-Money"],["Contrôle","96 200 FDJ, vérifié",1]]},
+ {s:"Waafi",t:"Waxaad u dirtay <mark>2,500 FDJ</mark> <mark>TAXI HASSAN</mark>. Haraagaagu waa <mark>12,300 FDJ</mark>",
+  o:[["Opération","Dépense"],["Montant","−2 500 FDJ"],["Bénéficiaire","Taxi Hassan"],["Catégorie","Transport"],["Compte","Waafi"],["Contrôle","12 300 FDJ, vérifié",1]]},
+ {s:"CACIntBank",t:"Your verification code is <mark>482915</mark>. Do not share it with anyone.",
+  o:[["Résultat","Ignoré"],["Pourquoi","Code de sécurité"],["Enregistré","Jamais"],["Affiché","Jamais"]],skip:1}
+];
+const raw=document.getElementById('raw'),out=document.getElementById('out'),arw=document.getElementById('arw');
+const show=i=>{const e=ex[i];
+ raw.innerHTML='<small>'+e.s+'</small>'+e.t;
+ arw.textContent=e.skip?'Bloqué avant toute analyse':'Analysé sur votre téléphone';
+ out.innerHTML=e.o.map(([k,v,ok])=>'<div class="'+(ok?'ok':'')+'"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));};
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.i)));
+document.querySelector('.tabs').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('.tabs button')];const c=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(c+(e.key==='ArrowRight'?1:bs.length-1))%bs.length;show(n);bs[n].focus();}});
+show(0);
+
+const live=[
+ {s:'CACIntBank',t:'09:41',x:'Your account was debited 3,900 DJF at SUPERMARCHE AL NOOR. Available balance: 58,100 DJF',c:'Courses',i:'C',k:'#19b3a2',a:-3900,v:'Vérifié par le solde'},
+ {s:'Waafi',t:'11:20',x:'Waxaad u dirtay 2,500 FDJ TAXI HASSAN. Haraagaagu waa 12,300 FDJ',c:'Transport',i:'T',k:'#e9b45f',a:-2500,v:'Waafi · vérifié'},
+ {s:'D-MONEY',t:'12:05',x:'Vous avez reçu 85 000 FDJ de SOCIETE ABC. Nouveau solde : 96 200 FDJ',c:'Salaire',i:'S',k:'#5fe0cf',a:85000,v:'D-Money · vérifié'},
+ {s:'CACIntBank',t:'18:32',x:'Your account was debited 9,400 DJF at EDD ELECTRICITE. Available balance: 48,700 DJF',c:'Factures',i:'F',k:'#e07a5f',a:-9400,v:'Facture du mois repérée'},
+ {s:'Salaam Bank',t:'20:14',x:'Retrait de 10 000 FDJ au GAB Plateau du Serpent. Solde : 38 700 FDJ',c:'Espèces',i:'E',k:'#b8a7e8',a:-10000,v:'Espèces retirées'}
+];
+const fmt=n=>(n<0?'−':'+')+Math.abs(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' FDJ';
+const $=id=>document.getElementById(id);
+let spent=64000,li=0;
+const row=e=>{const l=document.createElement('li');l.innerHTML='<i style="background:'+e.k+'">'+e.i+'</i><span></span><b class="'+(e.a>0?'in':'')+'">'+fmt(e.a)+'</b>';l.querySelector('span').textContent=e.c;const ul=$('fl');ul.prepend(l);while(ul.children.length>4)ul.lastChild.remove();};
+const count=(from,to)=>{const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/700);const v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));$('ft').textContent=v.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' FDJ';if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+[{c:'Internet',i:'I',k:'#8fa8e8',a:-7000},{c:'Restaurant',i:'R',k:'#e9b45f',a:-1800},live[0]].forEach(row);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick=()=>{li=(li+1)%live.length;const e=live[li];const b=$('lb'),r=$('lr');b.classList.add('swap');r.classList.add('swap');
+ setTimeout(()=>{$('lbs').textContent=e.s;$('lbt').textContent=e.t;$('lbx').textContent=e.x;b.classList.remove('swap');},450);
+ setTimeout(()=>{$('lrc').textContent=e.c;$('lra').textContent=fmt(e.a);$('lrs').textContent=e.v;$('lri').textContent=e.i;$('lri').style.background=e.k;r.classList.remove('swap');row(e);if(e.a<0){const f=spent;spent-=e.a;count(f,spent);}},1500);};
+if(!reduce)setInterval(tick,3600);
+
+{const c=document.getElementById('silk');const gl=c&&c.getContext('webgl',{antialias:false,alpha:false});
+if(gl){const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs=`precision highp float;uniform vec2 r;uniform float t;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/r;vec2 q=uv*vec2(r.x/r.y,1.)*1.6;float T=t*.045;
+vec2 w=vec2(fb(q+vec2(T,-T*.6)),fb(q+vec2(-T*.8,T)+3.1));float f=fb(q+2.2*w+vec2(0.,T));
+float silk=smoothstep(.35,.95,f)*smoothstep(-.1,.75,uv.y);
+float rim=pow(smoothstep(.55,.9,fb(q*1.4+3.*w-T)),3.);
+vec3 night=vec3(.027,.035,.039),deep=vec3(.03,.22,.2),teal=vec3(.1,.70,.64),sand=vec3(.91,.87,.81);
+vec3 col=mix(night,deep,silk);col+=teal*rim*.55*uv.y;col+=sand*pow(rim,2.)*.18*smoothstep(.4,1.,uv.y);
+float v=smoothstep(1.25,.25,length((uv-vec2(.6,.75))*vec2(1.,1.3)));col*=.55+.6*v;
+col=mix(col,night,smoothstep(.35,0.,uv.y)*.85);
+gl_FragColor=vec4(col,1.);}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+if(gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t');
+const fit=()=>{const d=Math.min(1.5,devicePixelRatio||1)*.6;c.width=Math.max(1,c.clientWidth*d|0);c.height=Math.max(1,c.clientHeight*d|0);gl.viewport(0,0,c.width,c.height);gl.uniform2f(ur,c.width,c.height)};
+const ro2=new ResizeObserver(fit);ro2.observe(c);fit();
+let vis=true;const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe(c);
+const t0=performance.now();const draw=now=>{if(vis){gl.uniform1f(ut,reduce?20:(now-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}if(!reduce)requestAnimationFrame(draw)};
+requestAnimationFrame(t=>{draw(t);c.classList.add('on')});}}}
+
+/* ---- Moteur des transitions : marche partout (Safari, iPhone, Android) ---- */
+{
+const de=document.documentElement,q=(x,r=document)=>r.querySelector(x),qa=(x,r=document)=>[...r.querySelectorAll(x)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+// fondus doux, en cascade
+qa('[data-st]').forEach(g=>[...g.children].forEach((c,i)=>{c.classList.add('fx');c.style.setProperty('--d',(i*0.09).toFixed(2)+'s')}));
+qa('h2.fx').forEach(h=>{const t=h.textContent.trim().split(/\s+/);h.setAttribute('aria-label',h.textContent.trim());h.innerHTML=t.map((w,i)=>'<span class="w" aria-hidden="true" style="--i:'+i+'">'+w.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>').join(' ')});
+de.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.12});
+qa('.fx').forEach(el=>io.observe(el));
+// éléments
+const bar=q('.bar'),ht=q('.htext'),pc=q('.ph.c'),pl=q('.ph.l'),pr=q('.ph.r'),ba=q('.bub.a'),ra=q('.res.a'),fd=q('.feed');
+const tr=q('.ptrack'),st=qa('.st3'),im=qa('.pphone img'),dots=qa('.dots b'),pp=q('.pphone');
+let mx=0,my=0,cur=-1,ticking=false;
+// fond continu : la couleur de la page glisse d'une section à l'autre
+const rgb=v=>{const t=document.createElement('i');t.style.color=v;document.body.appendChild(t);const m=getComputedStyle(t).color.match(/[\d.]+/g).map(Number);t.remove();return m.slice(0,3)};
+let T={};const pal=()=>{T={night:[rgb('#07090a'),rgb('#eef1f0'),rgb('#a2aaad')],deep:[rgb('#04211e'),rgb('#eef1f0'),rgb('#aebfbc')],ink:[rgb('#0b1113'),rgb('#eef1f0'),rgb('#a2abad')],abyss:[rgb('#061815'),rgb('#eef1f0'),rgb('#a7b8b5')]}};
+pal();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{pal();req()});new MutationObserver(()=>{pal();req()}).observe(de,{attributes:true,attributeFilter:['data-theme']});
+const secs=qa('[data-tone]');const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));const css=c=>'rgb('+c.join(',')+')';
+const tone=(y,vh)=>{const line=vh*.5;let a=secs[0];for(const s of secs){if(s.getBoundingClientRect().top<=line)a=s}
+ const i=secs.indexOf(a),n=secs[i+1];let A=T[a.dataset.tone]||T.night,t=0,B=A;
+ if(n){const d=n.getBoundingClientRect().top-line,W=vh*.55;if(d<W){t=1-d/W;t=t*t*(3-2*t);B=T[n.dataset.tone]||T.night}}
+ const bg=mix(A[0],B[0],t),L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])},C=(x,z)=>{const p=L(x),q=L(z);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)};
+ const useA=C(bg,A[1])>=C(bg,B[1]),m=Math.min(1,Math.abs(t-.5)*2.6);let fg=useA?A[1]:B[1];const pure=L(fg)>.5?[255,255,255]:[0,0,0];fg=mix(pure,fg,m);const mu=mix(fg,useA?A[2]:B[2],m);
+ de.style.setProperty('--pbg',css(bg));de.style.setProperty('--pfg',css(fg));de.style.setProperty('--pmu',css(mu));};
+de.classList.add('tone');
+const frame=()=>{ticking=false;
+ const y=scrollY,vh=innerHeight,H=de.scrollHeight-vh;
+ bar.style.transform='scaleX('+clamp(y/H).toFixed(4)+')';
+ tone(y,vh);
+ if(!RM&&y<1400){const k=clamp(y/700),w=innerWidth>760;
+  if(ht){ht.style.translate='0 '+(y*.1).toFixed(1)+'px';ht.style.opacity=clamp(1-y/480).toFixed(3)}
+  if(pc)pc.style.transform='translateX(-50%) translate3d(0,'+(-y*.06).toFixed(1)+'px,0) rotateX('+(my*-5).toFixed(2)+'deg) rotateY('+(mx*7).toFixed(2)+'deg)';
+  if(w&&pl)pl.style.transform='translateX('+(-118-14*k).toFixed(2)+'%) translate3d('+(mx*-14).toFixed(1)+'px,'+(-y*.06).toFixed(1)+'px,0) rotate('+(-8-7*k).toFixed(2)+'deg)';
+  if(w&&pr)pr.style.transform='translateX('+(18+14*k).toFixed(2)+'%) translate3d('+(mx*-14).toFixed(1)+'px,'+(-y*.06).toFixed(1)+'px,0) rotate('+(8+7*k).toFixed(2)+'deg)';
+  if(ba)ba.style.translate=(mx*22).toFixed(1)+'px '+(-y*.38+my*14).toFixed(1)+'px';
+  if(ra)ra.style.translate=(mx*30).toFixed(1)+'px '+(-y*.3+my*18).toFixed(1)+'px';
+  if(fd)fd.style.translate=(mx*-26).toFixed(1)+'px '+(-y*.22+my*-12).toFixed(1)+'px';}
+ if(tr){const r=tr.getBoundingClientRect(),p=clamp(-r.top/(r.height-vh)),i=p<.3?0:p<.7?1:2;
+  if(i!==cur){cur=i;st.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('up',j<i)})}
+  const f=clamp((p-.1)/.8)*2,sm=x=>x*x*(3-2*x);im.forEach((e,j)=>{const o=j===0?1:sm(clamp((f-j+1-.38)/.24));e.style.opacity=o.toFixed(3);e.style.transform='scale('+(1+.05*(1-o)).toFixed(4)+') translateY('+(24*(1-o)).toFixed(1)+'px)'});
+  dots.forEach((d,j)=>d.style.transform='scaleX('+clamp(p*3-j).toFixed(3)+')');
+  if(pp&&!RM){pp.style.setProperty('--ry',(-12+24*p).toFixed(2)+'deg');pp.style.setProperty('--rx',(5-8*p).toFixed(2)+'deg')}}
+};
+const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(frame)}};
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+const hero=q('.hero');if(hero&&!RM)hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req()});
+frame();
+// défilement fluide (ordinateur), avec ancres
+const boot=()=>{if(RM||!window.Lenis||matchMedia('(pointer:coarse)').matches)return;
+ const L=new Lenis({duration:1.25,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),wheelMultiplier:.9});
+ const raf=t=>{L.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+ qa('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');if(id.length<2)return;const t=q(id);if(!t)return;e.preventDefault();L.scrollTo(t,{offset:-72})}));};
+if(window.Lenis)boot();else addEventListener('load',boot);
+}
+
+document.querySelectorAll('.tile,.machine').forEach(el=>el.addEventListener('pointermove',ev=>{const r=el.getBoundingClientRect();el.style.setProperty('--x',(ev.clientX-r.left)+'px');el.style.setProperty('--y',(ev.clientY-r.top)+'px');}));
+}
+</script>
+</body>
+</html>
